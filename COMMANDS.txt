@@ -1,7 +1,22 @@
 cd ~/api.teacolours.com
-
+curl -fsSL -o /tmp/tea-product-photos.zip https://codeload.github.com/Tosin307/tea-product-photos/zip/refs/heads/main
+python3 - << 'PY'
+import os, shutil, zipfile
+root = "/tmp/tea-product-photos-unpack"
+shutil.rmtree(root, ignore_errors=True)
+zipfile.ZipFile("/tmp/tea-product-photos.zip").extractall(root)
+src = os.path.join(root, "tea-product-photos-main", "app")
+dst = os.path.join(os.getcwd(), "app")
+for dirpath, _, files in os.walk(src):
+    for name in files:
+        full = os.path.join(dirpath, name)
+        rel = os.path.relpath(full, src)
+        target = os.path.join(dst, rel)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        shutil.copy2(full, target)
+        print("copied", rel)
+PY
 php -r '$f="bootstrap/providers.php"; $c=file_get_contents($f); if(!str_contains($c,"PublicStorageServiceProvider")){ $c=preg_replace("/return\s*\[/","return [\n    App\\\\Providers\\\\PublicStorageServiceProvider::class,",$c,1); file_put_contents($f,$c); echo "provider added\n"; } else { echo "provider already there\n"; }'
-
 rm -rf public/storage
 php artisan storage:link
 php artisan optimize:clear
