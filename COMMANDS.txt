@@ -1,0 +1,7 @@
+cd ~/api.teacolours.com
+
+php -r '$f="bootstrap/providers.php"; $c=file_get_contents($f); if(!str_contains($c,"PublicStorageServiceProvider")){ $c=preg_replace("/return\s*\[/","return [\n    App\\\\Providers\\\\PublicStorageServiceProvider::class,",$c,1); file_put_contents($f,$c); echo "provider added\n"; } else { echo "provider already there\n"; }'
+
+rm -rf public/storage
+php artisan storage:link
+php artisan optimize:clear
